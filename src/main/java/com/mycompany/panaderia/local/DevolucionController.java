@@ -112,7 +112,7 @@ public class DevolucionController {
 
         tablaVenta.setItems(lineasOrigen);
         tablaVenta.setPlaceholder(
-                new Label("Selecciona un pedido o una venta")
+                new Label("Selecciona una compra completada")
         );
 
         tablaDevolucion.setItems(devolucion);
@@ -158,8 +158,8 @@ public class DevolucionController {
 
             cmbOrigen.setPromptText(
                     origenes.isEmpty()
-                            ? "No hay pedidos ni ventas por devolver"
-                            : "Selecciona un pedido o una venta"
+                            ? "No hay compras completadas dentro de las últimas 24 horas"
+                            : "Selecciona una compra completada"
             );
 
         } catch (SQLException ex) {

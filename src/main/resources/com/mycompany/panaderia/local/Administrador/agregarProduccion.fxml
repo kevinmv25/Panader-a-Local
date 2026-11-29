@@ -4,6 +4,8 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
@@ -77,7 +79,7 @@
             </HBox>
 
             <!-- FORMULARIO -->
-            <VBox maxWidth="850.0" spacing="26.0" style="-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #EAEAEA; -fx-border-radius: 12; -fx-padding: 28;">
+            <VBox maxWidth="850.0" spacing="18.0" style="-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #EAEAEA; -fx-border-radius: 12; -fx-padding: 24;">
 
                 <HBox alignment="TOP_LEFT" spacing="28.0">
 
@@ -99,6 +101,23 @@
 
                     <DatePicker fx:id="dpFecha" maxWidth="Infinity" prefHeight="40.0" promptText="Selecciona la fecha" style="-fx-background-color: white; -fx-border-color: #E5E5E5; -fx-border-radius: 7; -fx-background-radius: 7; -fx-font-family: 'Manrope'; -fx-font-size: 12px;" />
                 </VBox>
+
+                <HBox alignment="CENTER_LEFT" spacing="12.0">
+                    <Label style="-fx-font-family: 'Manrope'; -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #37302B;" text="Panes para registrar" />
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Button onAction="#agregarPan" prefHeight="36.0" style="-fx-background-color: #F2EEE8; -fx-background-radius: 7; -fx-border-color: #DED6CC; -fx-border-radius: 7; -fx-font-family: 'Manrope'; -fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #37302B; -fx-cursor: hand;" text="＋ Agregar pan" />
+                </HBox>
+
+                <TableView fx:id="tablaProduccion" prefHeight="145.0" style="-fx-background-radius: 7; -fx-border-color: #EAEAEA; -fx-border-radius: 7;">
+                    <columns>
+                        <TableColumn fx:id="colPanLista" prefWidth="540.0" text="Pan" />
+                        <TableColumn fx:id="colCantidadLista" prefWidth="220.0" text="Cantidad" />
+                    </columns>
+                </TableView>
+
+                <HBox alignment="CENTER_RIGHT">
+                    <Button onAction="#quitarPan" style="-fx-background-color: transparent; -fx-font-family: 'Manrope'; -fx-font-size: 11px; -fx-text-fill: #6B5D50; -fx-cursor: hand;" text="Quitar seleccionado" />
+                </HBox>
 
             </VBox>
 

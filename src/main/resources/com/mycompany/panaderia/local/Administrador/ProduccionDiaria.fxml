@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane prefHeight="720.0" prefWidth="1280.0" style="-fx-background-color: #FFFFFF;" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.panaderia.local.Controllers.AdminController.ProduccionDiariaController">
+<BorderPane prefHeight="720.0" prefWidth="1280.0" style="-fx-background-color: #FFFFFF;" stylesheets="@../estilos/menu-acciones.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.panaderia.local.Controllers.AdminController.ProduccionDiariaController">
 
     <!-- SIDEBAR -->
     <left>
@@ -67,13 +67,13 @@
                 </padding>
 
                 <!-- Registrar producción -->
-                <Button fx:id="btnRegistrar" maxWidth="Infinity" minWidth="0.0" onAction="#abrirRegistro" prefHeight="170.0" style="-fx-background-color: #F0EEEE;                                -fx-background-radius: 2;                                -fx-border-color: transparent;                                -fx-text-fill: #000000;                                -fx-font-family: 'Georgia';                                -fx-font-size: 22px;                                -fx-font-weight: bold;                                -fx-alignment: CENTER;                                -fx-text-alignment: CENTER;                                -fx-cursor: hand;" text="Registrar producción" wrapText="true" HBox.hgrow="ALWAYS" />
+                <Button fx:id="btnRegistrar" maxWidth="Infinity" minWidth="0.0" onAction="#abrirRegistro" prefHeight="170.0" styleClass="menu-accion" text="Registrar producción" wrapText="true" HBox.hgrow="ALWAYS"><graphic><Label styleClass="accion-icono" text="＋" /></graphic></Button>
 
                 <!-- Ver resumen del día -->
-                <Button fx:id="btnResumen" maxWidth="Infinity" minWidth="0.0" onAction="#abrirResumen" prefHeight="170.0" style="-fx-background-color: #F0EEEE;                                -fx-background-radius: 2;                                -fx-border-color: transparent;                                -fx-text-fill: #000000;                                -fx-font-family: 'Georgia';                                -fx-font-size: 22px;                                -fx-font-weight: bold;                                -fx-alignment: CENTER;                                -fx-text-alignment: CENTER;                                -fx-cursor: hand;" text="Ver resumen&#10;del día" wrapText="true" HBox.hgrow="ALWAYS" />
+                <Button fx:id="btnResumen" maxWidth="Infinity" minWidth="0.0" onAction="#abrirResumen" prefHeight="170.0" styleClass="menu-accion" text="Ver resumen&#10;del día" wrapText="true" HBox.hgrow="ALWAYS"><graphic><Label styleClass="accion-icono" text="◷" /></graphic></Button>
 
                 <!-- Tabla de producción -->
-                <Button fx:id="btnHistorial" maxWidth="Infinity" minWidth="0.0" onAction="#abrirHistorial" prefHeight="170.0" style="-fx-background-color: #F0EEEE;                                -fx-background-radius: 2;                                -fx-border-color: transparent;                                -fx-text-fill: #000000;                                -fx-font-family: 'Georgia';                                -fx-font-size: 22px;                                -fx-font-weight: bold;                                -fx-alignment: CENTER;                                -fx-text-alignment: CENTER;                                -fx-cursor: hand;" text="Tabla de producción" wrapText="true" HBox.hgrow="ALWAYS" />
+                <Button fx:id="btnHistorial" maxWidth="Infinity" minWidth="0.0" onAction="#abrirHistorial" prefHeight="170.0" styleClass="menu-accion" text="Tabla de producción" wrapText="true" HBox.hgrow="ALWAYS"><graphic><Label styleClass="accion-icono" text="▦" /></graphic></Button>
 
             </HBox>
 

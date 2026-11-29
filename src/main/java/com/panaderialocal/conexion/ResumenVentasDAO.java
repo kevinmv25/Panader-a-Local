@@ -47,7 +47,7 @@ public class ResumenVentasDAO {
             + "date(" + HORA_VENTA + ") AS dia "
             + "FROM ventas v "
             + "UNION ALL "
-            + "SELECT 'pedido', p.id_pedido, p.total, '" + METODO_PEDIDOS + "', "
+            + "SELECT 'pedido', p.id_pedido, p.total, COALESCE(NULLIF(p.metodo_pago, ''), '" + METODO_PEDIDOS + "'), "
             + "CASE WHEN p.fecha_completado IS NULL THEN NULL ELSE " + HORA_PEDIDO + " END, "
             + "COALESCE(date(" + HORA_PEDIDO + "), date(p.fecha_entrega)) "
             + "FROM pedidos p "

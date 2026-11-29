@@ -40,11 +40,14 @@ public class DevolucionDAO {
                    c.nombre AS cliente,
                    p.fecha_entrega,
                    p.estado,
-                   p.total
+                   p.total,
+                   p.fecha_completado
             FROM pedidos p
             INNER JOIN clientes c
                 ON c.id_cliente = p.id_cliente
             WHERE p.estado IN ('Completado', 'Entregado')
+              AND p.fecha_completado IS NOT NULL
+              AND datetime(p.fecha_completado, '+24 hours') >= datetime('now')
               AND p.total > 0.004
             ORDER BY p.id_pedido DESC
             LIMIT 50
@@ -65,9 +68,7 @@ public class DevolucionDAO {
                     rs.getInt("id_pedido"),
                     "Pedido #" + rs.getInt("id_pedido")
                         + " - " + rs.getString("cliente")
-                        + " - Entrega " + rs.getString("fecha_entrega")
-                        + " - " + rs.getString("estado")
-                        + " - Total $" + total,
+                        + " - Completado - Total $" + total,
                     total
                 ));
             }
@@ -94,6 +95,7 @@ public class DevolucionDAO {
                                  WHERE d.id_venta = v.id_venta), 0)
                            AS devuelto
                 FROM ventas v
+                WHERE datetime(v.fecha_hora, '+24 hours') >= datetime('now')
             )
             WHERE total - devuelto > 0.004
             ORDER BY id_venta DESC
@@ -118,10 +120,7 @@ public class DevolucionDAO {
                     false,
                     rs.getInt("id_venta"),
                     "Venta #" + rs.getInt("id_venta")
-                        + " - " + rs.getString("fecha")
-                        + " - " + rs.getString("metodo_pago")
-                        + " - Total $" + total
-                        + " - Reembolsable $" + saldo,
+                        + " - Completada - Total $" + saldo,
                     saldo
                 ));
             }
@@ -253,7 +252,10 @@ public class DevolucionDAO {
             String motivo) throws SQLException {
 
         String consultaPedido = """
-            SELECT estado, total
+            SELECT estado, total, fecha_completado,
+                   CASE WHEN fecha_completado IS NOT NULL
+                         AND datetime(fecha_completado, '+24 hours') >= datetime('now')
+                        THEN 1 ELSE 0 END AS dentro_plazo
             FROM pedidos
             WHERE id_pedido = ?
             """;
@@ -279,6 +281,12 @@ public class DevolucionDAO {
                     throw new SQLException(
                         "Solo se puede devolver pan de pedidos "
                         + "completados o entregados."
+                    );
+                }
+
+                if (rs.getInt("dentro_plazo") != 1) {
+                    throw new SQLException(
+                        "El plazo para devolver un pedido completado es de 24 horas."
                     );
                 }
 
@@ -314,7 +322,9 @@ public class DevolucionDAO {
                         OR TRIM(detalle_extra) = ''
                         THEN ?
                     ELSE detalle_extra || char(10) || ?
-                END
+                END,
+                estado = CASE WHEN ? <= 0.004
+                              THEN 'Reembolsado' ELSE estado END
             WHERE id_pedido = ?
             """;
 
@@ -325,7 +335,8 @@ public class DevolucionDAO {
             ps.setDouble(2, nuevoTotal.doubleValue());
             ps.setString(3, motivo);
             ps.setString(4, motivo);
-            ps.setInt(5, idPedido);
+            ps.setDouble(5, nuevoTotal.doubleValue());
+            ps.setInt(6, idPedido);
             ps.executeUpdate();
         }
 
@@ -513,6 +524,8 @@ public class DevolucionDAO {
 
         String sql = """
             SELECT v.total,
+                   CASE WHEN datetime(v.fecha_hora, '+24 hours') >= datetime('now')
+                        THEN 1 ELSE 0 END AS dentro_plazo,
                    COALESCE((SELECT SUM(d.monto_devuelto)
                              FROM devoluciones d
                              WHERE d.id_venta = v.id_venta), 0)
@@ -528,6 +541,12 @@ public class DevolucionDAO {
             try (ResultSet rs = ps.executeQuery()) {
 
                 if (rs.next()) {
+
+                    if (rs.getInt("dentro_plazo") != 1) {
+                        throw new SQLException(
+                            "El plazo para devolver una compra es de 24 horas."
+                        );
+                    }
 
                     return BigDecimal.valueOf(rs.getDouble("total"))
                             .subtract(BigDecimal.valueOf(

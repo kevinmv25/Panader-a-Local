@@ -8,8 +8,12 @@ import java.io.IOException;
 import java.net.URL;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
+import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -20,6 +24,8 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DateCell;
 import javafx.scene.control.DatePicker;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
@@ -34,10 +40,24 @@ public class AgregarProduccionController {
     @FXML
     private DatePicker dpFecha;
 
+    @FXML private TableView<LineaProduccion> tablaProduccion;
+    @FXML private TableColumn<LineaProduccion, String> colPanLista;
+    @FXML private TableColumn<LineaProduccion, String> colCantidadLista;
+
+    private final ObservableList<LineaProduccion> panesProduccion =
+            FXCollections.observableArrayList();
+
     private final ProduccionDAO produccionDAO = new ProduccionDAO();
 
     @FXML
     public void initialize() {
+
+        colPanLista.setCellValueFactory(fila ->
+                new ReadOnlyStringWrapper(fila.getValue().getNombre()));
+        colCantidadLista.setCellValueFactory(fila ->
+                new ReadOnlyStringWrapper(
+                        String.valueOf(fila.getValue().getCantidad())));
+        tablaProduccion.setItems(panesProduccion);
 
         // Establecer la fecha actual.
         dpFecha.setValue(LocalDate.now());
@@ -75,16 +95,68 @@ public class AgregarProduccionController {
     }
 
     @FXML
+    private void agregarPan() {
+        if (cmbTipoPan.getValue() == null) {
+            mostrarAlerta("Pan requerido", "Selecciona el pan que deseas agregar.");
+            return;
+        }
+
+        final int cantidad;
+        try {
+            cantidad = Integer.parseInt(txtCantidad.getText().trim());
+            if (cantidad <= 0) {
+                mostrarAlerta("Cantidad inválida", "La cantidad debe ser mayor que cero.");
+                return;
+            }
+        } catch (NumberFormatException ex) {
+            mostrarAlerta("Cantidad inválida", "Escribe una cantidad entera válida.");
+            return;
+        }
+
+        String[] datosPan = cmbTipoPan.getValue().split(" - ", 2);
+        try {
+            int idPan = Integer.parseInt(datosPan[0]);
+            String nombrePan = datosPan.length > 1 ? datosPan[1] : cmbTipoPan.getValue();
+
+            LineaProduccion existente = panesProduccion.stream()
+                    .filter(linea -> linea.getIdPan() == idPan)
+                    .findFirst()
+                    .orElse(null);
+
+            if (existente == null) {
+                existente = new LineaProduccion(idPan, nombrePan, cantidad);
+                panesProduccion.add(existente);
+            } else {
+                existente.setCantidad(Math.addExact(existente.getCantidad(), cantidad));
+                tablaProduccion.refresh();
+            }
+
+            tablaProduccion.getSelectionModel().select(existente);
+            cmbTipoPan.getSelectionModel().clearSelection();
+            txtCantidad.clear();
+        } catch (NumberFormatException ex) {
+            mostrarAlerta("Pan inválido", "Vuelve a seleccionar el pan del catálogo.");
+        } catch (ArithmeticException ex) {
+            mostrarAlerta("Cantidad inválida", "La cantidad total de ese pan es demasiado grande.");
+        }
+    }
+
+    @FXML
+    private void quitarPan() {
+        LineaProduccion seleccion = tablaProduccion.getSelectionModel().getSelectedItem();
+        if (seleccion != null) {
+            panesProduccion.remove(seleccion);
+        }
+    }
+
+    @FXML
     private void guardarProduccion(ActionEvent event) {
 
-        // Validar campos vacíos.
-        if (cmbTipoPan.getValue() == null
-                || txtCantidad.getText().trim().isEmpty()
-                || dpFecha.getValue() == null) {
+        if (panesProduccion.isEmpty() || dpFecha.getValue() == null) {
 
             mostrarAlerta(
                 "Datos incompletos",
-                "Completa todos los campos."
+                "Agrega al menos un pan a la lista y selecciona la fecha de producción."
             );
             return;
         }
@@ -99,50 +171,22 @@ public class AgregarProduccionController {
             return;
         }
 
-        // Validar que solamente se introduzcan números.
-        String cantidadTexto = txtCantidad.getText().trim();
-
-        for (int i = 0; i < cantidadTexto.length(); i++) {
-
-            if (!Character.isDigit(cantidadTexto.charAt(i))) {
-
-                mostrarAlerta(
-                    "Cantidad inválida",
-                    "Solo se permiten números enteros."
-                );
-                return;
-            }
-        }
-
         try {
-            int cantidad = Integer.parseInt(cantidadTexto);
-
-            // Validar que la cantidad sea mayor que cero.
-            if (cantidad <= 0) {
-
-                mostrarAlerta(
-                    "Cantidad inválida",
-                    "La cantidad debe ser mayor que cero."
-                );
-                return;
+            List<Produccion> registros = new ArrayList<>();
+            for (LineaProduccion linea : panesProduccion) {
+                Produccion produccion = new Produccion();
+                produccion.setFecha(dpFecha.getValue());
+                produccion.setIdPan(linea.getIdPan());
+                produccion.setCantidadProducida(linea.getCantidad());
+                registros.add(produccion);
             }
 
-            // Obtener el ID del pan seleccionado.
-            int idPan = Integer.parseInt(
-                cmbTipoPan.getValue().split(" - ", 2)[0]
-            );
-
-            Produccion produccion = new Produccion();
-            produccion.setFecha(dpFecha.getValue());
-            produccion.setIdPan(idPan);
-            produccion.setCantidadProducida(cantidad);
-
-            // Registrar la producción.
-            if (produccionDAO.registrarProduccion(produccion)) {
+            if (produccionDAO.registrarProducciones(registros)) {
 
                 mostrarAlerta(
                     "Éxito",
-                    "La producción se registró correctamente."
+                    "Se registraron " + registros.size()
+                        + (registros.size() == 1 ? " tipo de pan." : " tipos de pan.")
                 );
 
                 cerrarVentana(event);
@@ -155,13 +199,6 @@ public class AgregarProduccionController {
                 );
             }
 
-        } catch (NumberFormatException e) {
-
-            mostrarAlerta(
-                "Cantidad inválida",
-                "Introduce una cantidad entera válida."
-            );
-
         } catch (SQLException e) {
 
             mostrarAlerta(
@@ -171,6 +208,23 @@ public class AgregarProduccionController {
             );
             e.printStackTrace();
         }
+    }
+
+    private static final class LineaProduccion {
+        private final int idPan;
+        private final String nombre;
+        private int cantidad;
+
+        private LineaProduccion(int idPan, String nombre, int cantidad) {
+            this.idPan = idPan;
+            this.nombre = nombre;
+            this.cantidad = cantidad;
+        }
+
+        private int getIdPan() { return idPan; }
+        private String getNombre() { return nombre; }
+        private int getCantidad() { return cantidad; }
+        private void setCantidad(int cantidad) { this.cantidad = cantidad; }
     }
 
     /**

@@ -243,7 +243,8 @@ public class CatalogoPanesController {
         imagen.setPreserveRatio(true);
         imagen.setSmooth(true);
 
-        Image imagenPan = obtenerImagen(pan.getFoto());
+        Image imagenPan = com.mycompany.panaderia.local.ImagenesCatalogo.cargar(
+                pan.getFoto(), pan.getNombre(), 190, 130);
 
         if (imagenPan != null) {
             imagen.setImage(imagenPan);
@@ -294,46 +295,6 @@ public class CatalogoPanesController {
         );
 
         return tarjeta;
-    }
-
-    private Image obtenerImagen(String ruta) {
-        if (ruta == null || ruta.trim().isEmpty()) {
-            return null;
-        }
-
-        try {
-            String valor = ruta.trim();
-
-            if (valor.startsWith("http://")
-                    || valor.startsWith("https://")
-                    || valor.startsWith("file:")) {
-                return new Image(valor, true);
-            }
-
-            File archivo = new File(valor);
-
-            if (archivo.exists() && archivo.isFile()) {
-                return new Image(archivo.toURI().toString(), true);
-            }
-
-            String rutaRecurso = valor.startsWith("/")
-                    ? valor
-                    : "/" + valor;
-
-            URL recurso = getClass().getResource(rutaRecurso);
-
-            if (recurso != null) {
-                return new Image(recurso.toExternalForm(), true);
-            }
-
-        } catch (Exception e) {
-            System.err.println(
-                "No se pudo cargar la imagen " + ruta + ": "
-                + e.getMessage()
-            );
-        }
-
-        return null;
     }
 
     private void abrirFormulario(Pan pan) {

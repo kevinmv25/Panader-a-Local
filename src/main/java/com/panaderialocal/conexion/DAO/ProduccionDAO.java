@@ -39,6 +39,16 @@ public class ProduccionDAO {
     public boolean registrarProduccion(Produccion produccion)
             throws SQLException {
 
+        return registrarProducciones(List.of(produccion));
+    }
+
+    public boolean registrarProducciones(List<Produccion> producciones)
+            throws SQLException {
+
+        if (producciones == null || producciones.isEmpty()) {
+            return false;
+        }
+
         String sql = """
             INSERT INTO produccion_diaria
                 (fecha, id_pan, cantidad_producida,
@@ -46,14 +56,32 @@ public class ProduccionDAO {
             VALUES (?, ?, ?, 0, 0)
             """;
 
-        try (Connection conexion = ConexionBD.conectar();
-             PreparedStatement ps = conexion.prepareStatement(sql)) {
+        try (Connection conexion = ConexionBD.conectar()) {
+            boolean autocommitOriginal = conexion.getAutoCommit();
+            conexion.setAutoCommit(false);
 
-            ps.setString(1, produccion.getFecha().toString());
-            ps.setInt(2, produccion.getIdPan());
-            ps.setInt(3, produccion.getCantidadProducida());
+            try (PreparedStatement ps = conexion.prepareStatement(sql)) {
+                for (Produccion produccion : producciones) {
+                    if (produccion == null || produccion.getFecha() == null
+                            || produccion.getIdPan() <= 0
+                            || produccion.getCantidadProducida() <= 0) {
+                        throw new SQLException("Cada pan debe tener fecha, selección y cantidad válida.");
+                    }
+                    ps.setString(1, produccion.getFecha().toString());
+                    ps.setInt(2, produccion.getIdPan());
+                    ps.setInt(3, produccion.getCantidadProducida());
+                    ps.addBatch();
+                }
 
-            return ps.executeUpdate() > 0;
+                ps.executeBatch();
+                conexion.commit();
+                return true;
+            } catch (SQLException | RuntimeException ex) {
+                conexion.rollback();
+                throw ex;
+            } finally {
+                conexion.setAutoCommit(autocommitOriginal);
+            }
         }
     }
 

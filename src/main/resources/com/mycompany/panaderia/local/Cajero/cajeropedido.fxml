@@ -110,23 +110,12 @@
 
                     <children>
 
-                        <Button onAction="#abrirGestionPedidos" text="Pedidos y adelantos"
+                        <Button onAction="#abrirPedidosAdelantos" text="Pedidos y adelantos"
                                 prefWidth="175.0"
                                 prefHeight="42.0"
                                 style="-fx-background-color: #F9E4BE;
                                        -fx-text-fill: #422817;
                                        -fx-font-weight: bold;
-                                       -fx-background-radius: 12;"/>
-
-                        <Button fx:id="btnIrRegistro"
-                                text="Registrar Pedido"
-                                prefWidth="175.0"
-                                prefHeight="42.0"
-                                style="-fx-background-color: #FFE5AA;
-                                       -fx-text-fill: #422817;
-                                       -fx-font-weight: bold;
-                                       -fx-border-color: #F0B858;
-                                       -fx-border-radius: 12;
                                        -fx-background-radius: 12;"/>
 
                         <Button fx:id="btnEditarPedido"
@@ -214,7 +203,7 @@
                                                            preserveRatio="true">
 
                                                     <image>
-                                                        <Image url="@../../../../../images/Bolillo.png"/>
+                                                        <Image url="@../../../../../images/catalogo/Bolillo.png"/>
                                                     </image>
 
                                                 </ImageView>

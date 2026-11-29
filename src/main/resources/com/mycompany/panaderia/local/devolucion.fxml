@@ -31,7 +31,7 @@
                 <VBox spacing="2.0">
                     <children>
                         <Label styleClass="dv-titulo" text="Devolución / Reembolso" />
-                        <Label styleClass="dv-subtitulo" text="El pan devuelto se descuenta del pedido que hizo el cliente." />
+                        <Label styleClass="dv-subtitulo" text="Solo aparecen compras completadas en las últimas 24 horas. Si se devuelve todo, el pedido pasa a Reembolsado." />
                     </children>
                 </VBox>
                 <Region HBox.hgrow="ALWAYS" />
@@ -101,7 +101,7 @@
                                         <Label styleClass="dv-panel-subtitulo" text="El pan devuelto se descontará de ese pedido." />
                                     </children>
                                 </HBox>
-                                <ComboBox fx:id="cmbOrigen" maxWidth="Infinity" prefHeight="40.0" promptText="Selecciona un pedido o una venta" styleClass="dv-combo" />
+                                <ComboBox fx:id="cmbOrigen" maxWidth="Infinity" prefHeight="40.0" promptText="Selecciona una compra completada de las últimas 24 horas" styleClass="dv-combo" />
                             </children>
                         </VBox>
 

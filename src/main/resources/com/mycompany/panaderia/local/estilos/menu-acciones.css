@@ -1,0 +1,66 @@
+.menu-accion {
+    -fx-background-color: linear-gradient(to bottom right, #FFFEFC, #F8F5F0);
+    -fx-background-radius: 16;
+    -fx-background-insets: 0;
+    -fx-border-color: #E6DED2;
+    -fx-border-radius: 16;
+    -fx-border-width: 1.4;
+    -fx-text-fill: #4C4035;
+    -fx-font-family: Georgia;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER;
+    -fx-text-alignment: CENTER;
+    -fx-content-display: TOP;
+    -fx-graphic-text-gap: 13;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+    -fx-effect: dropshadow(gaussian, rgba(66,40,23,0.09), 12, 0.10, 0, 3);
+}
+
+.menu-accion:hover {
+    -fx-background-color: linear-gradient(to bottom right, #FFFFFF, #F2EDE5);
+    -fx-border-color: #D8C8B3;
+    -fx-effect: dropshadow(gaussian, rgba(66,40,23,0.14), 14, 0.12, 0, 4);
+    -fx-translate-y: -2;
+}
+
+.menu-accion:focused {
+    -fx-border-color: #B9A58B;
+    -fx-border-width: 1.6;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.menu-accion:pressed {
+    -fx-background-color: linear-gradient(to bottom right, #F0EBE3, #E9E1D6);
+    -fx-border-color: #CDBBA4;
+    -fx-effect: dropshadow(gaussian, rgba(66,40,23,0.12), 5, 0.1, 0, 1);
+    -fx-translate-y: 0;
+}
+
+.accion-icono {
+    -fx-alignment: CENTER;
+    -fx-min-width: 54;
+    -fx-pref-width: 54;
+    -fx-max-width: 54;
+    -fx-min-height: 54;
+    -fx-pref-height: 54;
+    -fx-max-height: 54;
+    -fx-background-color: linear-gradient(to bottom right, #F5F0E8, #EAE2D6);
+    -fx-background-radius: 16;
+    -fx-border-color: #E0D5C5;
+    -fx-border-radius: 16;
+    -fx-border-width: 1;
+    -fx-font-family: "Segoe UI Symbol";
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #766653;
+    -fx-effect: dropshadow(gaussian, rgba(66,40,23,0.08), 6, 0.10, 0, 2);
+}
+
+.menu-accion:hover .accion-icono {
+    -fx-background-color: linear-gradient(to bottom right, #FAF7F2, #EDE5D9);
+    -fx-border-color: #D2C2AE;
+}

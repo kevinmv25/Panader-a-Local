@@ -71,9 +71,7 @@
 
                     <children>
 
-                        <Button onAction="#abrirGestionPedidos" prefHeight="42.0" prefWidth="175.0" style="-fx-background-color: #F9E4BE;                                        -fx-text-fill: #422817;                                        -fx-font-weight: bold;                                        -fx-background-radius: 12;" text="Pedidos y adelantos" />
-
-                        <Button fx:id="btnIrRegistro" prefHeight="42.0" prefWidth="175.0" style="-fx-background-color: #FFE5AA;                                        -fx-text-fill: #422817;                                        -fx-font-weight: bold;                                        -fx-border-color: #F0B858;                                        -fx-border-radius: 12;                                        -fx-background-radius: 12;" text="Registrar Pedido" />
+                        <Button onAction="#abrirPedidosAdelantos" prefHeight="42.0" prefWidth="175.0" style="-fx-background-color: #F9E4BE;                                        -fx-text-fill: #422817;                                        -fx-font-weight: bold;                                        -fx-background-radius: 12;" text="Pedidos y adelantos" />
 
                         <Button fx:id="btnEditarPedido" prefHeight="42.0" prefWidth="175.0" style="-fx-background-color: #F9E4BE;                                        -fx-text-fill: #422817;                                        -fx-font-weight: bold;                                        -fx-background-radius: 12;" text="Editar pedido" />
 
@@ -118,7 +116,7 @@
                                                 <ImageView fitHeight="75.0" fitWidth="110.0" preserveRatio="true">
 
                                                     <image>
-                                                        <Image url="@../../../../images/Bolillo.png" />
+                                                        <Image url="@../../../../images/catalogo/Bolillo.png" />
                                                     </image>
 
                                                 </ImageView>

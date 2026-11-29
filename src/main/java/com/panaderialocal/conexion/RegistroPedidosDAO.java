@@ -66,6 +66,24 @@ public class RegistroPedidosDAO {
             double adelanto,
             List<DetallePedido> detalles) throws SQLException {
 
+        registrarPedido(nombreCliente, telefono, fechaEntrega, estado,
+                observaciones, total, adelanto, detalles, null, null, null);
+    }
+
+    // REGISTRAR PEDIDO DESDE LA CAJA CON DATOS DE PAGO
+    public int registrarPedido(
+            String nombreCliente,
+            String telefono,
+            LocalDate fechaEntrega,
+            String estado,
+            String observaciones,
+            double total,
+            double adelanto,
+            List<DetallePedido> detalles,
+            String metodoPago,
+            BigDecimal efectivoRecibido,
+            String referenciaPago) throws SQLException {
+
         if (nombreCliente == null ||
             nombreCliente.trim().isEmpty()) {
             throw new SQLException(
@@ -117,8 +135,11 @@ public class RegistroPedidosDAO {
                 String sqlPedido = """
                     INSERT INTO pedidos
                     (id_cliente, fecha_entrega, estado,
-                     adelanto, detalle_extra, total)
-                    VALUES (?, ?, ?, ?, ?, ?)
+                     adelanto, detalle_extra, total, metodo_pago,
+                     efectivo_recibido, referencia_pago, fecha_completado)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?,
+                            CASE WHEN ? IN ('Completado', 'Entregado')
+                                 THEN CURRENT_TIMESTAMP ELSE NULL END)
                     """;
 
                 int idPedido;
@@ -147,6 +168,13 @@ public class RegistroPedidosDAO {
                     }
 
                     ps.setDouble(6, total);
+                    if (metodoPago == null || metodoPago.isBlank()) ps.setNull(7, java.sql.Types.VARCHAR);
+                    else ps.setString(7, metodoPago);
+                    if (efectivoRecibido == null) ps.setNull(8, java.sql.Types.REAL);
+                    else ps.setDouble(8, efectivoRecibido.doubleValue());
+                    if (referenciaPago == null || referenciaPago.isBlank()) ps.setNull(9, java.sql.Types.VARCHAR);
+                    else ps.setString(9, referenciaPago.trim());
+                    ps.setString(10, estado);
                     ps.executeUpdate();
 
                     try (ResultSet rs = ps.getGeneratedKeys()) {
@@ -204,6 +232,7 @@ public class RegistroPedidosDAO {
                 }
 
                 con.commit();
+                return idPedido;
 
             } catch (SQLException | RuntimeException ex) {
 
@@ -242,6 +271,14 @@ public class RegistroPedidosDAO {
         if (anticipo.compareTo(total) > 0) {
             throw new SQLException(
                 "El adelanto no puede ser mayor que el total del pedido."
+            );
+        }
+
+        if ("Completado".equalsIgnoreCase(estado.trim())
+                && anticipo.compareTo(total) != 0) {
+            throw new SQLException(
+                "Un pedido completado debe tener cubierto el total. "
+                + "Si se recogerá después, guárdalo como pendiente."
             );
         }
 
@@ -354,7 +391,6 @@ public class RegistroPedidosDAO {
             FROM pedidos p
             INNER JOIN clientes c
                 ON p.id_cliente = c.id_cliente
-            WHERE p.estado <> 'Cancelado'
             ORDER BY p.id_pedido DESC
             """ + (limitar ? " LIMIT 20" : "");
 
@@ -567,6 +603,7 @@ public class RegistroPedidosDAO {
         String sql = """
             UPDATE pedidos
             SET estado = ?,
+                adelanto = CASE WHEN ? = 'Completado' THEN total ELSE adelanto END,
                 detalle_extra = CASE
                     WHEN ? = '' THEN detalle_extra
                     WHEN detalle_extra IS NULL
@@ -583,10 +620,11 @@ public class RegistroPedidosDAO {
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, estado);
-            ps.setString(2, comentario);
-            ps.setString(3, estado + ": " + comentario);
+            ps.setString(2, estado);
+            ps.setString(3, comentario);
             ps.setString(4, estado + ": " + comentario);
-            ps.setInt(5, idPedido);
+            ps.setString(5, estado + ": " + comentario);
+            ps.setInt(6, idPedido);
 
             if (ps.executeUpdate() == 0) {
 

@@ -431,6 +431,60 @@
     -fx-font-size: 13px;
     -fx-padding: 14 20 14 20;
 }
+.dialogo-devolucion .checkout-contenido {
+    -fx-background-color: -c-crema;
+    -fx-padding: 20 22 18 22;
+    -fx-spacing: 12;
+}
+.dialogo-devolucion .checkout-titulo {
+    -fx-font-family: Georgia;
+    -fx-font-size: 21px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -c-cafe-oscuro;
+}
+.dialogo-devolucion .checkout-descripcion {
+    -fx-font-size: 13px;
+    -fx-text-fill: -c-cafe-medio;
+}
+.dialogo-devolucion .checkout-resumen {
+    -fx-background-color: -c-crema-calido;
+    -fx-background-radius: 10;
+    -fx-border-color: -c-beige;
+    -fx-border-radius: 10;
+    -fx-padding: 12 14;
+}
+.dialogo-devolucion .checkout-resumen-productos {
+    -fx-font-size: 13px;
+    -fx-text-fill: -c-cafe-medio;
+}
+.dialogo-devolucion .checkout-total {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -c-cafe-oscuro;
+}
+.dialogo-devolucion .checkout-etiqueta {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -c-cafe-oscuro;
+}
+.dialogo-devolucion .checkout-campo {
+    -fx-spacing: 6;
+}
+.dialogo-devolucion .checkout-campo .text-field,
+.dialogo-devolucion .checkout-campo .date-picker {
+    -fx-background-color: -c-blanco;
+    -fx-background-radius: 7;
+    -fx-border-color: -c-beige;
+    -fx-border-radius: 7;
+    -fx-padding: 8 10;
+}
+.dialogo-devolucion .checkout-ayuda {
+    -fx-background-color: #F4EBDD;
+    -fx-background-radius: 8;
+    -fx-padding: 10 12;
+    -fx-font-size: 12px;
+    -fx-text-fill: -c-cafe-medio;
+}
 .dialogo-devolucion .button-bar .container {
     -fx-background-color: -c-crema;
 }

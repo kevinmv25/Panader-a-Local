@@ -12,6 +12,9 @@ public final class EsquemaBD {
    if(!columna(c,"ventas","referencia_pago")) s.execute("ALTER TABLE ventas ADD COLUMN referencia_pago TEXT");
    if(!columna(c,"ventas","efectivo_recibido")) s.execute("ALTER TABLE ventas ADD COLUMN efectivo_recibido REAL");
    if(!columna(c,"pedidos","fecha_completado")) s.execute("ALTER TABLE pedidos ADD COLUMN fecha_completado TEXT");
+   if(!columna(c,"pedidos","metodo_pago")) s.execute("ALTER TABLE pedidos ADD COLUMN metodo_pago TEXT");
+   if(!columna(c,"pedidos","efectivo_recibido")) s.execute("ALTER TABLE pedidos ADD COLUMN efectivo_recibido REAL");
+   if(!columna(c,"pedidos","referencia_pago")) s.execute("ALTER TABLE pedidos ADD COLUMN referencia_pago TEXT");
    s.execute("CREATE TRIGGER IF NOT EXISTS trg_pedido_completado AFTER UPDATE OF estado ON pedidos WHEN NEW.estado IN ('Completado','Entregado') AND OLD.estado NOT IN ('Completado','Entregado') AND NEW.fecha_completado IS NULL BEGIN UPDATE pedidos SET fecha_completado=CURRENT_TIMESTAMP WHERE id_pedido=NEW.id_pedido; END");
       s.execute("""
        CREATE TABLE IF NOT EXISTS deudores (
