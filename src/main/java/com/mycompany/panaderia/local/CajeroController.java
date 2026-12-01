@@ -1,4 +1,3 @@
-
 package com.mycompany.panaderia.local;
 
 import java.io.File;
@@ -277,7 +276,7 @@ public class CajeroController {
     @FXML private Button btnSalir;
     @FXML private Button btnEditarPedido;
     @FXML private Button btnDevolucion;
-    @FXML private Button btnDeudores;    
+    @FXML private Button btnDeudores;
 
     // PRODUCTOS
     @FXML private FlowPane contenedorPanes;
@@ -320,7 +319,6 @@ public class CajeroController {
             cmbPago.getItems().setAll("Efectivo","Tarjeta","Transferencia"); cmbPago.setValue("Efectivo");
             if (txtRecibido != null) txtRecibido.setTextFormatter(formatoImporte());
             txtReferencia.setDisable(true);
-            cmbPago.valueProperty().addListener((o,a,b)-> { txtRecibido.setDisable(!"Efectivo".equals(b));txtReferencia.setDisable("Efectivo".equals(b)); });
         }
         configurarTabla();
         cargarPanesDinamicos();
@@ -356,14 +354,12 @@ public class CajeroController {
                 e -> abrirDevolucion()
             );
         }
-        
-                // DEUDORES
+
+        // DEUDORES
         if (btnDeudores != null) {
             btnDeudores.setOnAction(e -> abrirDeudores());
         }
-        
 
-        
         // QUITAR UNA PIEZA
         if (btnQuitarUno != null) {
             btnQuitarUno.setOnAction(
@@ -882,6 +878,36 @@ public class CajeroController {
         PedidosAdelantosController.abrir(btnFinalizar != null ? btnFinalizar.getScene().getWindow() : null);
     }
 
+    // ABRIR REGISTRO DE DEUDORES
+    private void abrirDeudores() {
+
+        try {
+
+            FXMLLoader loader = new FXMLLoader(
+                getClass().getResource("deudores.fxml")
+            );
+
+            Parent root = loader.load();
+
+            Stage ventana = new Stage();
+            ventana.initModality(Modality.APPLICATION_MODAL);
+            ventana.setTitle("Registro de deudores");
+            ventana.setScene(new Scene(root, 980, 720));
+            ventana.setResizable(true);
+            ventana.showAndWait();
+
+        } catch (IOException e) {
+
+            mostrarAlerta(
+                Alert.AlertType.ERROR,
+                "Error",
+                "No se pudo abrir el registro de deudores."
+            );
+
+            e.printStackTrace();
+        }
+    }
+
     // ABRIR DEVOLUCIONES
     private void abrirDevolucion() {
 
@@ -919,38 +945,7 @@ public class CajeroController {
             e.printStackTrace();
         }
     }
-    
-    
-        // ABRIR REGISTRO DE DEUDORES
-    private void abrirDeudores() {
 
-        try {
-
-            FXMLLoader loader = new FXMLLoader(
-                getClass().getResource("deudores.fxml")
-            );
-
-            Parent root = loader.load();
-
-            Stage ventana = new Stage();
-            ventana.initModality(Modality.APPLICATION_MODAL);
-            ventana.setTitle("Registro de deudores");
-            ventana.setScene(new Scene(root, 850, 650));
-            ventana.setResizable(true);
-            ventana.showAndWait();
-
-        } catch (IOException e) {
-
-            mostrarAlerta(
-                Alert.AlertType.ERROR,
-                "Error",
-                "No se pudo abrir el registro de deudores."
-            );
-
-            e.printStackTrace();
-        }
-    }
-    
     // MOSTRAR ALERTAS
     private void mostrarAlerta(
             Alert.AlertType tipo,
@@ -1001,4 +996,3 @@ public class CajeroController {
         }
     }
 }
-   

@@ -333,13 +333,14 @@
                             </children>
                         </HBox>
 
-                        <HBox spacing="8"><Button fx:id="btnQuitarUno" text="Quitar una pieza"/><Button fx:id="btnVaciarCuenta" text="Vaciar cuenta"/></HBox>
-                        <Label text="Forma de pago"/>
-                        <ComboBox fx:id="cmbPago" maxWidth="Infinity"/>
-                        <TextField fx:id="txtRecibido" promptText="Efectivo recibido"/>
-                        <TextField fx:id="txtReferencia" promptText="Referencia de tarjeta / transferencia"/>
-                        <Button fx:id="btnDevolucion" text="Devoluciones" maxWidth="Infinity"/>
-                        <Button fx:id="btnFinalizar" text="Finalizar venta" onAction="#finalizarVenta" maxWidth="Infinity" prefHeight="42" style="-fx-background-color: #422817; -fx-text-fill: white;"/>
+                        <HBox spacing="8"><Button fx:id="btnQuitarUno" style="-fx-background-color: #F5D081; -fx-text-fill: #422817; -fx-font-weight: bold; -fx-background-radius: 10; -fx-cursor: hand;" text="Quitar una pieza" /><Button fx:id="btnVaciarCuenta" style="-fx-background-color: #F5D081; -fx-text-fill: #422817; -fx-font-weight: bold; -fx-background-radius: 10; -fx-cursor: hand;" text="Vaciar cuenta" /></HBox>
+<Label text="Forma de pago" />
+<ComboBox fx:id="cmbPago" maxWidth="Infinity" />
+<TextField fx:id="txtRecibido" promptText="Efectivo recibido" />
+<TextField fx:id="txtReferencia" promptText="Referencia de tarjeta / transferencia" />
+<Button fx:id="btnDevolucion" maxWidth="Infinity" prefHeight="40.0" style="-fx-background-color: #F5D081; -fx-text-fill: #422817; -fx-font-weight: bold; -fx-background-radius: 10; -fx-cursor: hand;" text="Devoluciones" />
+<Button fx:id="btnDeudores" maxWidth="Infinity" prefHeight="40.0" style="-fx-background-color: #F5D081; -fx-text-fill: #422817; -fx-font-weight: bold; -fx-background-radius: 10; -fx-cursor: hand;" text="Deudores" />
+<Button fx:id="btnFinalizar" maxWidth="Infinity" onAction="#finalizarVenta" prefHeight="42" style="-fx-background-color: #422817; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 10; -fx-cursor: hand;" text="Finalizar venta" />
                     </children>
                 </VBox>
 

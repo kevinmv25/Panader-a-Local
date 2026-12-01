@@ -6,17 +6,22 @@ import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
 import javafx.stage.Stage;
 
 public class DeudorController {
@@ -24,7 +29,8 @@ public class DeudorController {
     @FXML private TextField txtNombre;
     @FXML private TextField txtTelefono;
     @FXML private TextField txtMonto;
-    @FXML private TextArea txtDescripcion;
+    @FXML private TextField txtDescripcion;
+    @FXML private Label lblMensaje;
 
     @FXML private TableView<Deudor> tablaDeudores;
     @FXML private TableColumn<Deudor, String> colNombre;
@@ -33,10 +39,30 @@ public class DeudorController {
     @FXML private TableColumn<Deudor, String> colFecha;
     @FXML private TableColumn<Deudor, String> colDescripcion;
     @FXML private TableColumn<Deudor, String> colEstado;
+    @FXML private TableColumn<Deudor, Void> colAccion;
 
+    @FXML private CheckBox chkVerPagadas;
     @FXML private Label lblTotalAdeudado;
     @FXML private Button btnGuardar;
     @FXML private Button btnCerrar;
+
+    private static final String ESTILO_CAMPO_ERROR =
+            "-fx-border-color: #B71C1C; -fx-border-width: 1.5; -fx-border-radius: 4;";
+
+    private static final String ESTILO_ETIQUETA =
+            "-fx-font-size: 11px; -fx-font-weight: bold; "
+            + "-fx-background-radius: 10; -fx-padding: 3 12 3 12;";
+
+    private static final String ESTILO_PENDIENTE = ESTILO_ETIQUETA
+            + "-fx-background-color: #FFF3E0; -fx-text-fill: #B96A00;";
+
+    private static final String ESTILO_PAGADA = ESTILO_ETIQUETA
+            + "-fx-background-color: #E8F5E9; -fx-text-fill: #2E7D32;";
+
+    private static final String ESTILO_BOTON_PAGO =
+            "-fx-background-color: #2E7D32; -fx-text-fill: white; "
+            + "-fx-font-weight: bold; -fx-font-size: 11px; "
+            + "-fx-background-radius: 8; -fx-cursor: hand;";
 
     private final DeudorDAO dao = new DeudorDAO();
 
@@ -59,33 +85,138 @@ public class DeudorController {
         colEstado.setCellValueFactory(d ->
                 new SimpleStringProperty(d.getValue().getEstado()));
 
+        configurarColumnaEstado();
+        configurarColumnaAccion();
+
         tablaDeudores.setItems(deudores);
-        tablaDeudores.setPlaceholder(new Label("Aún no hay deudores registrados"));
+        tablaDeudores.setPlaceholder(new Label("No hay deudores pendientes"));
+
+        // Nombre: solo letras, espacios, punto, apóstrofo y guion (máx. 60).
+        txtNombre.setTextFormatter(new TextFormatter<String>(cambio ->
+                cambio.getControlNewText().matches("[\\p{L} .'-]{0,60}")
+                        ? cambio : null));
+
+        // Teléfono: solo dígitos, máximo 10.
+        txtTelefono.setTextFormatter(new TextFormatter<String>(cambio ->
+                cambio.getControlNewText().matches("\\d{0,10}")
+                        ? cambio : null));
+
+        // Monto en pesos: solo números, un punto y hasta 2 decimales.
+        txtMonto.setTextFormatter(new TextFormatter<String>(cambio -> {
+            cambio.setText(cambio.getText().replace(',', '.'));
+            return cambio.getControlNewText()
+                    .matches("\\d{0,6}(\\.\\d{0,2})?") ? cambio : null;
+        }));
+
+        // Descripción: máximo 120 caracteres.
+        txtDescripcion.setTextFormatter(new TextFormatter<String>(cambio ->
+                cambio.getControlNewText().length() <= DeudorDAO.DESCRIPCION_MAXIMA
+                        ? cambio : null));
+
+        // Al escribir en cualquier campo se limpian los errores.
+        for (TextField campo : new TextField[]{
+                txtNombre, txtTelefono, txtMonto, txtDescripcion}) {
+            campo.textProperty().addListener(
+                    (obs, antes, ahora) -> limpiarErrores());
+        }
+
+        chkVerPagadas.selectedProperty().addListener(
+                (obs, antes, ahora) -> cargarDeudores());
 
         cargarDeudores();
+    }
+
+    // ETIQUETA DE COLOR PARA EL ESTADO
+    private void configurarColumnaEstado() {
+
+        colEstado.setCellFactory(col -> new TableCell<Deudor, String>() {
+
+            private final Label etiqueta = new Label();
+
+            @Override
+            protected void updateItem(String estado, boolean vacio) {
+                super.updateItem(estado, vacio);
+
+                if (vacio || estado == null) {
+                    setGraphic(null);
+                    return;
+                }
+
+                etiqueta.setText(estado);
+                etiqueta.setStyle(
+                        "Pendiente".equals(estado)
+                                ? ESTILO_PENDIENTE : ESTILO_PAGADA);
+
+                setAlignment(Pos.CENTER);
+                setGraphic(etiqueta);
+            }
+        });
+    }
+
+    // BOTÓN "YA PAGÓ" EN CADA FILA PENDIENTE
+    private void configurarColumnaAccion() {
+
+        colAccion.setCellFactory(col -> new TableCell<Deudor, Void>() {
+
+            private final Button boton = new Button("Ya pagó");
+
+            {
+                boton.setStyle(ESTILO_BOTON_PAGO);
+                setAlignment(Pos.CENTER);
+
+                boton.setOnAction(e -> {
+                    Deudor deudor = getTableView().getItems().get(getIndex());
+                    marcarComoPagada(deudor);
+                });
+            }
+
+            @Override
+            protected void updateItem(Void item, boolean vacio) {
+                super.updateItem(item, vacio);
+
+                if (vacio || getIndex() < 0
+                        || getIndex() >= getTableView().getItems().size()) {
+                    setGraphic(null);
+                    return;
+                }
+
+                Deudor deudor = getTableView().getItems().get(getIndex());
+
+                setGraphic("Pendiente".equals(deudor.getEstado())
+                        ? boton : null);
+            }
+        });
     }
 
     @FXML
     private void guardarDeudor() {
 
-        String nombre = txtNombre.getText() == null
-                ? "" : txtNombre.getText().trim();
-        String telefono = txtTelefono.getText() == null
-                ? "" : txtTelefono.getText().trim();
-        String textoMonto = txtMonto.getText() == null
-                ? "" : txtMonto.getText().trim().replace(",", ".");
-        String descripcion = txtDescripcion.getText() == null
-                ? "" : txtDescripcion.getText().trim();
+        limpiarErrores();
+
+        String nombre = texto(txtNombre.getText()).trim();
+        String telefono = texto(txtTelefono.getText()).trim();
+        String textoMonto = texto(txtMonto.getText()).trim();
+        String descripcion = texto(txtDescripcion.getText()).trim();
 
         if (nombre.isEmpty()) {
-            alerta(Alert.AlertType.WARNING, "Nombre requerido",
-                    "Escribe el nombre del cliente.");
+            mostrarError("Escribe el nombre del cliente.", txtNombre);
             return;
         }
 
-        if (!telefono.isEmpty() && !telefono.matches("[0-9+\\-\\s]{7,20}")) {
-            alerta(Alert.AlertType.WARNING, "Teléfono inválido",
-                    "Usa solo números, espacios, + o - (mínimo 7 dígitos).");
+        if (!DeudorDAO.nombreValido(nombre)) {
+            mostrarError("El nombre debe empezar con una letra y tener "
+                    + "al menos 2 caracteres.", txtNombre);
+            return;
+        }
+
+        if (!telefono.isEmpty() && !DeudorDAO.telefonoValido(telefono)) {
+            mostrarError("El teléfono debe tener 10 dígitos y no puede "
+                    + "empezar con 0 ni 1.", txtTelefono);
+            return;
+        }
+
+        if (textoMonto.isEmpty()) {
+            mostrarError("Escribe el monto adeudado en pesos.", txtMonto);
             return;
         }
 
@@ -94,14 +225,17 @@ public class DeudorController {
         try {
             monto = new BigDecimal(textoMonto);
         } catch (NumberFormatException ex) {
-            alerta(Alert.AlertType.WARNING, "Monto inválido",
-                    "Escribe el monto adeudado, por ejemplo 85.50.");
+            mostrarError("El monto no es válido. Ejemplo: 85.50", txtMonto);
             return;
         }
 
-        if (monto.signum() <= 0 || monto.scale() > 2) {
-            alerta(Alert.AlertType.WARNING, "Monto inválido",
-                    "El monto debe ser mayor que cero y con máximo dos decimales.");
+        if (monto.signum() <= 0) {
+            mostrarError("El monto debe ser mayor que $0.00.", txtMonto);
+            return;
+        }
+
+        if (monto.compareTo(DeudorDAO.MONTO_MAXIMO) > 0) {
+            mostrarError("El monto máximo es $999,999.99.", txtMonto);
             return;
         }
 
@@ -109,17 +243,42 @@ public class DeudorController {
             btnGuardar.setDisable(true);
             dao.registrarDeudor(nombre, telefono, monto, descripcion);
 
-            alerta(Alert.AlertType.INFORMATION, "Deudor registrado",
-                    nombre + " debe " + moneda(monto) + ".");
-
             limpiar();
             cargarDeudores();
+            mostrarMensaje("Deudor registrado: " + nombre
+                    + " debe " + moneda(monto) + ".", false);
 
         } catch (SQLException | IllegalStateException ex) {
-            alerta(Alert.AlertType.ERROR,
-                    "No se pudo registrar el deudor", ex.getMessage());
+            mostrarMensaje(ex.getMessage(), true);
         } finally {
             btnGuardar.setDisable(false);
+        }
+    }
+
+    private void marcarComoPagada(Deudor deudor) {
+
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmacion.setTitle("Confirmar pago");
+        confirmacion.setHeaderText(deudor.getNombre()
+                + " paga " + moneda(deudor.getMonto()));
+        confirmacion.setContentText(
+                "La deuda se marcará como pagada. "
+                + "Recibe el dinero antes de confirmar.");
+
+        Optional<ButtonType> respuesta = confirmacion.showAndWait();
+
+        if (respuesta.isEmpty() || respuesta.get() != ButtonType.OK) {
+            return;
+        }
+
+        try {
+            dao.marcarComoPagada(deudor.getIdDeudor());
+            cargarDeudores();
+            mostrarMensaje("La deuda de " + deudor.getNombre()
+                    + " quedó saldada.", false);
+
+        } catch (SQLException | IllegalStateException ex) {
+            mostrarMensaje(ex.getMessage(), true);
         }
     }
 
@@ -140,7 +299,8 @@ public class DeudorController {
 
     private void cargarDeudores() {
         try {
-            List<Deudor> lista = dao.obtenerDeudores();
+            List<Deudor> lista =
+                    dao.obtenerDeudores(chkVerPagadas.isSelected());
             deudores.setAll(lista);
 
             BigDecimal total = BigDecimal.ZERO;
@@ -152,9 +312,36 @@ public class DeudorController {
             lblTotalAdeudado.setText(moneda(total));
 
         } catch (SQLException | IllegalStateException ex) {
-            alerta(Alert.AlertType.ERROR,
-                    "Error al cargar los deudores", ex.getMessage());
+            mostrarMensaje("Error al cargar los deudores: "
+                    + ex.getMessage(), true);
         }
+    }
+
+    // ---------------------------------------------------------
+    // MENSAJES Y ERRORES EN PANTALLA
+    // ---------------------------------------------------------
+
+    private void mostrarError(String mensaje, TextField campo) {
+        campo.setStyle(ESTILO_CAMPO_ERROR);
+        campo.requestFocus();
+        mostrarMensaje(mensaje, true);
+    }
+
+    private void mostrarMensaje(String mensaje, boolean error) {
+        lblMensaje.setText(mensaje);
+        lblMensaje.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; "
+                + "-fx-text-fill: " + (error ? "#B71C1C" : "#2E7D32") + ";");
+        lblMensaje.setVisible(true);
+        lblMensaje.setManaged(true);
+    }
+
+    private void limpiarErrores() {
+        txtNombre.setStyle("");
+        txtTelefono.setStyle("");
+        txtMonto.setStyle("");
+        txtDescripcion.setStyle("");
+        lblMensaje.setVisible(false);
+        lblMensaje.setManaged(false);
     }
 
     private String texto(String valor) {
@@ -162,14 +349,6 @@ public class DeudorController {
     }
 
     private String moneda(BigDecimal importe) {
-        return String.format(Locale.US, "$%.2f", importe);
-    }
-
-    private void alerta(Alert.AlertType tipo, String titulo, String mensaje) {
-        Alert alerta = new Alert(tipo);
-        alerta.setTitle(titulo);
-        alerta.setHeaderText(null);
-        alerta.setContentText(mensaje);
-        alerta.showAndWait();
+        return String.format(Locale.US, "$%,.2f", importe);
     }
 }
